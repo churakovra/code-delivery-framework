@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - name: Install Codex CLI for plugin-manager tests
+        run: npm install -g @openai/codex@0.178.0
+      - name: Validate source
+        run: python scripts/validate_cdf.py
+      - name: Validate CLI offline
+        run: python scripts/cdf.py validate --offline --json
+      - name: Run unit tests
+        run: python -m unittest discover -s tests
