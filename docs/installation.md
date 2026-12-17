@@ -7,10 +7,10 @@ POSIX client; Windows and other clients need independent acceptance.
 
 ## Install from GitHub
 
-Version `2.1.0` is tagged as `2.1.0` and the default `master` branch points to
-the same revision. Clone the repository (or use
-`git clone --branch 2.1.0 https://github.com/churakovra/code-delivery-framework.git`
-to check out the tag) and build a local marketplace:
+Version `2.1.0` is tagged as `2.1.0`; the default `master` branch contains that
+release plus post-release test and documentation fixes. Clone the repository (or
+use `git clone --branch 2.1.0 https://github.com/churakovra/code-delivery-framework.git`
+to check out the release tag) and build a local marketplace:
 
 ```sh
 git clone https://github.com/churakovra/code-delivery-framework.git

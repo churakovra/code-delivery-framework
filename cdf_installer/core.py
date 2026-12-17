@@ -1545,8 +1545,8 @@ def perform(
                 "The private-state ignore policy remains after recovery."
             )
             return preview
-        ensure_private_ignore(root)
         with Lock(root):
+            ensure_private_ignore(root)
             result = recover_locked(root, scope)
         cleanup = result.pop("_cleanup_directories", [])
         finish_cleanup(root, scope, cleanup)
@@ -1613,6 +1613,12 @@ def perform(
             "The private-state ignore policy remains after uninstall and recovery."
         )
         return public_plan(root, scope, action, ops, warnings)
+    if safe(root, LOCK).exists():
+        raise CDFError(
+            "CONCURRENT_MUTATION",
+            "CDF lock exists; inspect the current operation before retrying.",
+            [LOCK],
+        )
     # Fail deterministic collisions before creating any lock or directories.
     ops, new, _, _ = plan()
     if (
@@ -1628,9 +1634,10 @@ def perform(
             "CDF lock exists; inspect the current operation before retrying.",
             [LOCK],
         )
+    # Preflight ignore-rule conflicts before creating the lock; re-check under it.
     private_ignore_plan(root)
-    ensure_private_ignore(root)
     with Lock(root) as lock:
+        ensure_private_ignore(root)
         ops, new, preserved, warnings = plan()
         if (
             action == "uninstall"

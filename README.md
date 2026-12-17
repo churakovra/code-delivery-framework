@@ -6,7 +6,8 @@ changes, and verify results with fresh evidence. It does not replace Codex
 permissions, approvals, or sandboxing.
 
 Version `2.1.0` is defined in `[project].version` in `pyproject.toml`. The
-`2.1.0` tag and the default `master` branch point to the same source revision.
+`2.1.0` tag marks the 2.1.0 release; `master` contains that release plus
+post-release test and documentation fixes.
 
 ## Requirements
 
@@ -31,7 +32,7 @@ codex plugin marketplace add "$PWD/build/marketplace" --json
 codex plugin add code-delivery-framework@cdf-local --json
 ```
 
-To check out the release tag instead of `master`, use
+To check out the `2.1.0` release tag instead of `master`, use
 `git clone --branch 2.1.0 https://github.com/churakovra/code-delivery-framework.git`.
 
 Notes:
@@ -199,9 +200,10 @@ only.
 - Native profile routing has only narrow runtime evidence. A configured role is
   not proof that it loaded or executed.
 - Known hook-discovery compatibility was observed on Codex CLI
-  `0.167.0-alpha.4.1` and `0.169.0-alpha.11.1`; plugin packaging and
-  installation are also exercised with `0.178.0` in the tests. Other client
-  versions, Windows, and Desktop error/warning rendering are unverified.
+  `0.167.0-alpha.4.1` and `0.169.0-alpha.11.1`; CI also runs plugin packaging
+  and installation tests with `@openai/codex@0.178.0`. Locally those tests use
+  the installed `codex` and skip when it is absent. Other client versions,
+  Windows, and Desktop error/warning rendering are unverified.
 - The evaluation runner executes trusted adapters and fixture code locally; it
   does not provide an OS sandbox for untrusted code.
 
