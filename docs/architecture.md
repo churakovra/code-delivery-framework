@@ -61,9 +61,8 @@ snapshots/rubrics remain separate and unchanged. Native versus historical
 materialization uses different loading surfaces, so comparison remains
 descriptive; standardized parity cannot silently treat them as equivalent.
 
-No new behavioral cases, runner service or model evaluations are added. Existing
-historical tests calling retired CLI actions remain separate maintenance work.
-Use only bounded technical checks for this change; manual model behavior and
+Historical migration tests exercise the internal lifecycle API; the retired CLI
+actions remain removed. Use bounded technical checks; manual model behavior and
 comparative quality belong to the user. Preserve original notices and provenance
 in `sources.json` and `THIRD_PARTY_NOTICES`. See [installation](installation.md)
 for the single GitHub/native-manager workflow and trust review.

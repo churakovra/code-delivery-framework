@@ -10,7 +10,7 @@
 - Add bounded context-emission metadata and doctor distinctions for installation, discovery, trust, execution and method application.
 - Support the known native compatibility-layout requirement without a second desktop plugin; keep the official root manifest canonical.
 - Install evaluation candidates through the native plugin manager in isolated homes; preserve package identity and historical snapshots.
-- No behavioral evaluation cases, paid model runs, global installation, tag or release. Effectiveness and overhead remain for user acceptance.
+- No behavioral evaluation cases, paid model runs or global installation are included. Effectiveness and overhead remain for user acceptance.
 
 ## 2.0.1
 

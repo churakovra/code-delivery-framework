@@ -183,6 +183,6 @@ is renamed. Mixed materialized/native surfaces cannot establish standardized
 parity; installed-system comparisons remain descriptive. A context-emission
 record is not model receipt or meaningful skill application evidence.
 
-No new behavioral cases or model runs accompany this integration repair.
-Historical tests that call removed lifecycle commands still require separate
-maintenance. Do not restore those commands to the production CLI for tests.
+No behavioral cases or model runs are added. Historical migration tests
+exercise the internal lifecycle API directly; do not restore the removed
+lifecycle commands to the production CLI for tests.

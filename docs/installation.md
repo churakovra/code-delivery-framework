@@ -7,10 +7,13 @@ POSIX client; Windows and other clients need independent acceptance.
 
 ## Install from GitHub
 
-For PR #13, clone the candidate branch and build a local marketplace:
+Version `2.1.0` is tagged as `2.1.0` and the default `master` branch points to
+the same revision. Clone the repository (or use
+`git clone --branch 2.1.0 https://github.com/churakovra/code-delivery-framework.git`
+to check out the tag) and build a local marketplace:
 
 ```sh
-git clone --branch codex/cdf-2.1.0 https://github.com/churakovra/code-delivery-framework.git
+git clone https://github.com/churakovra/code-delivery-framework.git
 cd code-delivery-framework
 mkdir -p build/marketplace/.agents/plugins
 python3 scripts/package_cdf_plugin.py --output build/marketplace/cdf-plugin
@@ -106,9 +109,9 @@ apply with `--apply`, and remove created roles with `--rollback`. CDF does not
 install these roles with the plugin. See the existing profile examples in the
 README; a configured role is not proof of execution.
 
-The existing [evaluation runner](../evals/README.md) now uses native plugin
-packaging/installation for the current candidate. Historical snapshots stay
-separate. No new behavioral cases or paid model runs are part of this change.
-Manual effectiveness testing belongs to the user. Existing historical tests
-that invoke removed legacy CLI commands need separate maintenance; production
-install/status/upgrade/uninstall commands are not restored for those tests.
+The existing [evaluation runner](../evals/README.md) uses native plugin
+packaging and installation for the current plugin. Historical snapshots stay
+separate. No behavioral cases or paid model runs are included. Manual
+effectiveness testing belongs to the user. Historical migration tests exercise
+the supported internal lifecycle API (`cdf_installer.core`); the removed
+production install/status/upgrade/uninstall CLI commands are not restored.
