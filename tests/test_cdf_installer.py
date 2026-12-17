@@ -705,10 +705,35 @@ class InstallerTests(unittest.TestCase):
                         shutil.rmtree(working)
 
     def test_subprocess_cannot_install_while_another_process_holds_lock(self):
+        runner = "\n".join([
+            "import json, sys",
+            "from pathlib import Path",
+            "from unittest.mock import patch",
+            "sys.path.insert(0, sys.argv.pop(1))",
+            "from cdf_installer import core",
+            "src = Path(sys.argv.pop(1))",
+            "target = Path(sys.argv.pop(1))",
+            "home = Path(sys.argv.pop(1))",
+            "patch.object(Path, 'home', return_value=home).start()",
+            "try:",
+            "    core.perform(target, 'project', 'install', src=src)",
+            "except core.CDFError as exc:",
+            "    print(json.dumps({'code': exc.code}))",
+            "    raise SystemExit(2)",
+        ])
         with core.Lock(self.target):
-            p = isolated_cli(self.fake_home, 'install', '--target', str(self.target), '--json')
+            before = {p.relative_to(self.target): (p.read_bytes(), p.stat().st_mode)
+                      for p in self.target.rglob('*') if p.is_file()}
+            p = subprocess.run(
+                [sys.executable, '-c', runner, str(ROOT), str(self.src),
+                 str(self.target), str(self.fake_home)],
+                text=True, capture_output=True, timeout=30,
+            )
             self.assertEqual(p.returncode, 2, p.stdout + p.stderr)
             self.assertEqual(json.loads(p.stdout)['code'], 'CONCURRENT_MUTATION')
+            after = {p.relative_to(self.target): (p.read_bytes(), p.stat().st_mode)
+                     for p in self.target.rglob('*') if p.is_file()}
+            self.assertEqual(after, before)
             self.assertFalse((self.target / core.MANIFEST).exists())
         self.assertFalse((self.target / core.LOCK).exists())
 

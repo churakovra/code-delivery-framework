@@ -3,6 +3,7 @@ from copy import deepcopy
 import hashlib
 import json
 from pathlib import Path
+import shutil
 import sys
 import tempfile
 import unittest
@@ -16,6 +17,7 @@ from scripts.compare_eval_runs import (analyze, CANDIDATE_CRITICAL, group_parity
                                       paired_statistics, read_run, improvement_assessment)
 
 ROOT = Path(__file__).resolve().parents[1]
+CODEX_AVAILABLE = shutil.which('codex') is not None
 
 
 class EngineeringPartnerEvaluations(unittest.TestCase):
@@ -87,6 +89,7 @@ class EngineeringPartnerEvaluations(unittest.TestCase):
         self.assertTrue((workspace / 'AGENTS.md').read_bytes().startswith(original + b'\n'))
         with self.assertRaises(ValueError): install_snapshot(workspace, data)
 
+    @unittest.skipUnless(CODEX_AVAILABLE, 'native Codex CLI is required for candidate plugin setup')
     def test_three_conditions_are_isolated_and_guidance_identities_differ(self):
         path, digest = self.legacy()
         adapter = self.adapter()
@@ -107,6 +110,7 @@ class EngineeringPartnerEvaluations(unittest.TestCase):
         self.assertEqual(snapshot['sha256'], digest)
         self.assertIn('synthetic', snapshot['provenance'])
 
+    @unittest.skipUnless(CODEX_AVAILABLE, 'native Codex CLI is required for candidate plugin setup')
     def test_cli_accepts_explicit_three_way_snapshot_flags(self):
         import subprocess
         path, digest = self.legacy()
@@ -124,6 +128,7 @@ class EngineeringPartnerEvaluations(unittest.TestCase):
         self.assertEqual(applied.returncode, 0, applied.stderr)
         self.assertEqual(len(json.loads(applied.stdout)), 3)
 
+    @unittest.skipUnless(CODEX_AVAILABLE, 'native Codex CLI is required for candidate plugin setup')
     def test_candidate_grade_keeps_outcome_separate_from_activation(self):
         adapter = self.adapter("from pathlib import Path\nPath('app.py').write_text(\"def post(body):\\n    if not body: return 400, {'error':'empty body'}\\n    return 200, {'received': body}\\n\")\nprint('fake reviewer evidence')\n")
         runner.run('G01', ['CANDIDATE_CDF'], adapter, 'external', self.root / 'graded',
@@ -141,6 +146,7 @@ class EngineeringPartnerEvaluations(unittest.TestCase):
         self.assertEqual(assessment['activation_result'], 'FAIL')
         self.assertEqual(grade.load_graded(folder)['result'], 'PASS')
 
+    @unittest.skipUnless(CODEX_AVAILABLE, 'native Codex CLI is required for candidate plugin setup')
     def test_real_artifacts_with_different_timeouts_cannot_match(self):
         path, digest = self.legacy()
         adapter = self.adapter()
@@ -188,6 +194,7 @@ class EngineeringPartnerEvaluations(unittest.TestCase):
         for condition in ('BASE', 'CDF_20', 'LEGACY_CDF_11'):
             self.assertEqual(runner.rubric_names(case, condition)[1], [])
 
+    @unittest.skipUnless(CODEX_AVAILABLE, 'native Codex CLI is required for candidate plugin setup')
     def test_candidate_overlay_change_invalidates_run(self):
         result = runner.run('G01', ['CANDIDATE_CDF'], self.adapter(), 'external', self.root / 'run',
                             trusted_local_execution=True)
@@ -196,6 +203,7 @@ class EngineeringPartnerEvaluations(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'rubric changed'):
                 read_run(self.root / 'run', result[0])
 
+    @unittest.skipUnless(CODEX_AVAILABLE, 'native Codex CLI is required for candidate plugin setup')
     def test_activation_status_is_not_behavior_status_for_new_conditions(self):
         result = runner.run('G03', ['CANDIDATE_CDF'], self.adapter(), 'external', self.root / 'run',
                             trusted_local_execution=True)[0]
@@ -251,6 +259,7 @@ class EngineeringPartnerEvaluations(unittest.TestCase):
         summaries, _, _, _, gate = analyze(rows, evidence)
         self.assertEqual(improvement_assessment(summaries, gate)['overall'], 'NEGATIVE')
 
+    @unittest.skipUnless(CODEX_AVAILABLE, 'native Codex CLI is required for candidate plugin setup')
     def test_policy_attestation_fields_roundtrip_through_hash_bound_evidence(self):
         from scripts.compare_eval_runs import attestations
         path, digest = self.legacy()
@@ -272,10 +281,13 @@ class EngineeringPartnerEvaluations(unittest.TestCase):
         parsed = attestations(evidence_path, entries)
         self.assertTrue(all(item['network_policy'] == 'disabled' for item in parsed.values()))
         group = {entry['record']['condition']: [entry] for entry in entries}
-        self.assertEqual(group_parity(group, parsed)[0], 'MATCHED_ATTESTED')
+        # Mixed native-plugin and historical guidance cannot establish standardized
+        # parity; installed-system comparisons remain descriptive.
+        self.assertEqual(group_parity(group, parsed)[0], 'UNVERIFIED')
+        self.assertEqual(group_parity(group, parsed, 'installed-system')[0], 'MATCHED_ATTESTED')
         del items[0]['credentials_policy']
         evidence_path.write_text(json.dumps({'schema': 1, 'runs': items}))
-        self.assertEqual(group_parity(group, attestations(evidence_path, entries))[0], 'UNVERIFIED')
+        self.assertEqual(group_parity(group, attestations(evidence_path, entries), 'installed-system')[0], 'UNVERIFIED')
 
     def test_new_triple_requires_equal_network_and_credentials_policy_attestations(self):
         for field in ('network_policy', 'credentials_policy'):
